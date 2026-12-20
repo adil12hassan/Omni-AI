@@ -1,6 +1,5 @@
 import json
 import logging
-
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
@@ -9,6 +8,7 @@ from pydantic import BaseModel, Field
 
 from app.providers.gemini import GeminiProvider
 from app.services.chat_service import ChatService
+from app.services.title_service import title_service
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +34,18 @@ async def get_conversations():
     except Exception:
         logger.exception("Failed to retrieve conversations")
         raise HTTPException(status_code=500, detail="Unable to retrieve conversations.")
+
+
+@router.get("/conversations/search")
+async def search_conversations(q: str):
+    if not q.strip():
+        raise HTTPException(status_code=400, detail="Search query cannot be empty.")
+
+    try:
+        return ChatService.search_conversations(q.strip())
+    except Exception:
+        logger.exception("Failed to search conversations")
+        raise HTTPException(status_code=500, detail="Unable to search conversations.")
 
 
 # Retrieve one conversation with its messages
@@ -72,11 +84,16 @@ async def chat_stream(request: ChatRequest):
                 raise HTTPException(status_code=404, detail="Conversation not found.")
 
             history = ChatService.get_messages(conversation_id)
+            conversation_title = conversation["title"]
 
         else:
-            conversation = ChatService.create_conversation(
-                title=last_message.content[:60]
-            )
+            try:
+                conversation_title = await title_service.generate(last_message.content)
+            except Exception:
+                logger.exception("AI title generation failed")
+                conversation_title = ChatService.generate_title(last_message.content)
+
+            conversation = ChatService.create_conversation(title=conversation_title)
             conversation_id = conversation["id"]
             history = []
 
@@ -103,7 +120,11 @@ async def chat_stream(request: ChatRequest):
 
     async def generate():
 
-        yield f"data: {json.dumps({'conversation_id': conversation_id})}\n\n"
+        initial_event = {
+            "conversation_id": conversation_id,
+            "title": conversation_title,
+        }
+        yield f"data: {json.dumps(initial_event)}\n\n"
 
         response_text = ""
 
@@ -128,3 +149,49 @@ async def chat_stream(request: ChatRequest):
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+class RenameRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=100)
+
+
+@router.patch("/conversations/{conversation_id}")
+async def rename_conversation(conversation_id: str, request: RenameRequest):
+    try:
+        conversation = ChatService.rename_conversation(
+            conversation_id, request.title.strip()
+        )
+
+        if not conversation:
+            raise HTTPException(status_code=404, detail="Conversation not found.")
+
+        return {
+            "message": "Conversation renamed successfully.",
+            "conversation": conversation,
+        }
+
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Failed to rename conversation")
+        raise HTTPException(status_code=500, detail="Unable to rename conversation.")
+
+
+@router.delete("/conversations/{conversation_id}")
+async def delete_conversation(conversation_id: str):
+    try:
+        conversation = ChatService.delete_conversation(conversation_id)
+
+        if not conversation:
+            raise HTTPException(status_code=404, detail="Conversation not found.")
+
+        return {
+            "message": "Conversation deleted successfully.",
+            "conversation_id": conversation_id,
+        }
+
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Failed to delete conversation")
+        raise HTTPException(status_code=500, detail="Unable to delete conversation.")

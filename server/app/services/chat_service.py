@@ -50,3 +50,62 @@ class ChatService:
             .execute()
         )
         return result.data[0] if result.data else None
+
+    @staticmethod
+    def rename_conversation(conversation_id: str, title: str):
+        result = (
+            supabase.table("conversations")
+            .update({"title": title})
+            .eq("id", conversation_id)
+            .execute()
+        )
+        return result.data[0] if result.data else None
+
+    @staticmethod
+    def delete_conversation(conversation_id: str):
+        result = (
+            supabase.table("conversations").delete().eq("id", conversation_id).execute()
+        )
+        return result.data[0] if result.data else None
+
+    @staticmethod
+    def generate_title(prompt: str) -> str:
+        title = " ".join(prompt.strip().split())
+
+        if len(title) > 60:
+            title = title[:57].rsplit(" ", 1)[0] + "..."
+
+        return title or "New Chat"
+
+    @staticmethod
+    def search_conversations(query: str):
+        conversations = (
+            supabase.table("conversations")
+            .select("*")
+            .ilike("title", f"%{query}%")
+            .execute()
+        ).data
+
+        messages = (
+            supabase.table("messages")
+            .select("conversation_id")
+            .ilike("content", f"%{query}%")
+            .execute()
+        ).data
+
+        conversation_ids = {message["conversation_id"] for message in messages}
+
+        conversation_ids.update(conversation["id"] for conversation in conversations)
+
+        if not conversation_ids:
+            return []
+
+        result = (
+            supabase.table("conversations")
+            .select("*")
+            .in_("id", list(conversation_ids))
+            .order("created_at", desc=True)
+            .execute()
+        )
+
+        return result.data
