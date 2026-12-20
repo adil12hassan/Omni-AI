@@ -65,19 +65,19 @@ The client uses `VITE_API_BASE_URL` from `client/.env`; its default is `http://1
 
 ## API routes
 
-- `POST /api/chat/stream` — stream a response using server-sent events.
-- `GET /api/chat/conversations` — list conversations.
-- `GET /api/chat/conversations/search?q=...` — search conversation titles and messages.
-- `GET /api/chat/conversations/{conversation_id}` — get a conversation and its messages.
-- `PATCH /api/chat/conversations/{conversation_id}` — rename a conversation.
-- `DELETE /api/chat/conversations/{conversation_id}` — delete a conversation.
-- `GET /api/health` and `GET /api/health/database` — check API and database health.
+- `POST /api/chat/stream` - stream a response using server-sent events.
+- `GET /api/chat/conversations` - list conversations.
+- `GET /api/chat/conversations/search?q=...` - search conversation titles and messages.
+- `GET /api/chat/conversations/{conversation_id}` - get a conversation and its messages.
+- `PATCH /api/chat/conversations/{conversation_id}` - rename a conversation.
+- `DELETE /api/chat/conversations/{conversation_id}` - delete a conversation.
+- `GET /api/health` and `GET /api/health/database` - check API and database health.
 
 ## Project files
 
-- `client/` — React, TypeScript, and Vite frontend.
-- `server/` — FastAPI backend and Gemini/Supabase integrations.
-- [CHANGELOG.md](CHANGELOG.md) — release history.
-- [Code of Conduct](<Code of Conduct.md>) — community expectations.
-- [SECURITY.md](SECURITY.md) — vulnerability reporting guidance.
-- [LICENSE](LICENSE) — MIT License.
+- `client/` - React, TypeScript, and Vite frontend.
+- `server/` - FastAPI backend and Gemini/Supabase integrations.
+- [CHANGELOG.md](CHANGELOG.md) - release history.
+- [Code of Conduct](<Code of Conduct.md>) - community expectations.
+- [SECURITY.md](SECURITY.md) - vulnerability reporting guidance.
+- [LICENSE](LICENSE) - MIT License.
