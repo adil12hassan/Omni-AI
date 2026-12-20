@@ -45,7 +45,7 @@ SUPABASE_SECRET_KEY=your_supabase_secret_key
 Start the API from the `server` directory:
 
 ```powershell
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 ```
 
 The API is available at `http://127.0.0.1:8000`; interactive API documentation is at `/docs`.
