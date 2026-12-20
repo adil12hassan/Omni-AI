@@ -81,3 +81,11 @@ The client uses `VITE_API_BASE_URL` from `client/.env`; its default is `http://1
 - [Code of Conduct](<Code of Conduct.md>) - community expectations.
 - [SECURITY.md](SECURITY.md) - vulnerability reporting guidance.
 - [LICENSE](LICENSE) - MIT License.
+
+## Contributors
+
+Thanks to everyone who has contributed to Omni-AI.
+
+<a href="https://github.com/adil12hassan/Omni-AI/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=adil12hassan/Omni-AI&max=100&columns=12" alt="Omni-AI contributors" />
+</a>
